@@ -3,101 +3,84 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f2f3eb">
-  <title>recnet.xyz — Rec Room archive</title>
-  <meta name="description" content="Search the Rec Room room archive, inspect preserved saves, and download archived .room files.">
+  <title>Rec Room Data Lookup</title>
+  <meta name="description" content="Look up Rec Room rooms by name, identify their archived room data files, and download them from Internet Archive sources.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="bg-orb orb-a"></div>
+  <div class="bg-orb orb-b"></div>
   <div class="page">
-    <header class="site-header">
-      <a class="brand" href="/" aria-label="recnet.xyz home">
-        <span class="brand-mark" aria-hidden="true"><span>R</span><i></i></span>
-        <span class="brand-text">recnet<span>.xyz</span></span>
+    <header class="hero">
+      <a class="brand" href="index.html" aria-label="Rec Room Data Lookup home">
+        <span class="brand-mark">RR</span>
+        <span class="brand-text">Rec Room Data Lookup</span>
       </a>
-      <div class="header-note"><span class="live-dot" aria-hidden="true"></span> A community room archive</div>
+      <p class="eyebrow">Rec Room archive finder</p>
+      <h1>Find a room. Identify the file. Download it.</h1>
+      <p class="lede">Search Rec Room rooms by name, narrow them by creation date, match them to archived <code>.room</code> save files, and download directly from the Internet Archive sources.</p>
+
+      <div class="notice" role="note" aria-label="Archive scope notice">
+        <span class="notice-icon" aria-hidden="true">!</span>
+        <p><strong>Archive scope:</strong> This lookup only includes rooms with <strong>1,000+ visits</strong>. Archiving every Rec Room would require an extremely large amount of file size and disk storage, so the archive is limited to higher-visit rooms.</p>
+      </div>
+
+      <form id="searchForm" class="search" role="search">
+        <label class="search-label" for="q">Room name</label>
+        <div class="search-row">
+          <input id="q" name="q" type="search" placeholder="Search rooms, e.g. DormRoomPVP" autocomplete="off" spellcheck="false">
+          <button id="searchBtn" type="submit">Search</button>
+        </div>
+        <div class="date-row">
+          <div>
+            <label class="search-label" for="date">Created on or before <span class="muted">(optional)</span></label>
+            <input id="date" name="date" type="date">
+          </div>
+          <button id="clearDate" type="button" class="ghost-btn">Clear date</button>
+        </div>
+        <p class="search-hint">Leave the date empty to show rooms created from 2016 onward. Set a date to show matching rooms created on or before that day, newest first, and to hide saves created after it.</p>
+      </form>
     </header>
 
-    <main>
-      <section class="hero" aria-labelledby="pageTitle">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-rule"></span> REC ROOM · ROOM INDEX</p>
-          <h1 id="pageTitle">Rooms worth<br><em>keeping.</em></h1>
-          <p class="lede">Look up a room, explore its saved versions, and find the files preserved in the archive.</p>
-          <ol class="hero-steps" aria-label="How the archive works">
-            <li><span>01</span> Find a room</li>
-            <li><span>02</span> Check its history</li>
-            <li><span>03</span> Download a save</li>
-          </ol>
+    <main class="layout" id="layout">
+      <section class="panel results-panel" aria-labelledby="resultsTitle">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Results</p>
+            <h2 id="resultsTitle">Rooms</h2>
+          </div>
+          <div id="resultsMeta" class="panel-meta">Try a room name search.</div>
         </div>
-
-        <div class="search-column">
-          <form id="searchForm" class="search" role="search">
-            <div class="search-heading">
-              <span class="search-index">ROOM LOOKUP / 001</span>
-              <h2>Start with a name</h2>
-            </div>
-            <label class="search-label" for="q">Room name</label>
-            <div class="search-row">
-              <input id="q" name="q" type="search" placeholder="Try DormRoomPVP" autocomplete="off" spellcheck="false">
-              <button id="searchBtn" type="submit"><span>Search archive</span><span aria-hidden="true">↗</span></button>
-            </div>
-            <div class="date-row">
-              <div>
-                <label class="search-label" for="date">Created on or before <span class="muted">· optional</span></label>
-                <input id="date" name="date" type="date">
-              </div>
-              <button id="clearDate" type="button" class="ghost-btn">Clear date</button>
-            </div>
-            <p class="search-hint">Without a date, results include rooms created from 2016 onward. Choose a date to narrow the room and save history.</p>
-          </form>
-
-          <aside class="notice" role="note" aria-label="Archive scope notice">
-            <span class="notice-icon" aria-hidden="true">i</span>
-            <p><strong>Archive scope</strong><br>Currently includes rooms with <strong>1,000+ visits</strong> to keep the collection manageable.</p>
-          </aside>
+        <div id="results" class="results">
+          <div class="empty-state">
+            <div class="empty-icon">⌕</div>
+            <p>Search for a Rec Room room to get started.</p>
+          </div>
         </div>
       </section>
 
-      <div class="layout" id="layout">
-        <section class="panel results-panel" aria-labelledby="resultsTitle">
-          <div class="panel-head">
-            <div>
-              <p class="panel-kicker">01 / MATCHES</p>
-              <h2 id="resultsTitle">Search results</h2>
-            </div>
-            <div id="resultsMeta" class="panel-meta">Search by room name to begin.</div>
+      <section class="panel detail-panel" aria-labelledby="detailTitle">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Details</p>
+            <h2 id="detailTitle">Room file</h2>
           </div>
-          <div id="results" class="results" aria-live="polite">
-            <div class="empty-state">
-              <span class="empty-index">01</span>
-              <p>Search for a Rec Room room to see what’s in the archive.</p>
-            </div>
+          <div id="detailMeta" class="panel-meta">Select a room to inspect its saves.</div>
+        </div>
+        <div id="detail" class="detail">
+          <div class="empty-state">
+            <div class="empty-icon">↓</div>
+            <p>Room details and download links will appear here.</p>
           </div>
-        </section>
-
-        <section class="panel detail-panel" aria-labelledby="detailTitle">
-          <div class="panel-head">
-            <div>
-              <p class="panel-kicker">02 / ROOM RECORD</p>
-              <h2 id="detailTitle">Room details</h2>
-            </div>
-            <div id="detailMeta" class="panel-meta">Choose a result to inspect its saves.</div>
-          </div>
-          <div id="detail" class="detail">
-            <div class="empty-state">
-              <span class="empty-index">02</span>
-              <p>Room information and available downloads will appear here.</p>
-            </div>
-          </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </main>
 
     <footer class="footer">
-      <a class="footer-brand" href="/">recnet.xyz</a>
-      <p>Archive files: <span id="archiveCount">16</span> Internet Archive bundles <span class="footer-sep">·</span> Room metadata by <a href="https://lookup.recflare.dev" target="_blank" rel="noopener noreferrer">Recflare</a></p>
-      <span class="footer-note">A record of rooms, made by the community.</span>
+      <p>Archive sources: <span id="archiveCount">16</span> Internet Archive room-file zips. Metadata lookup powered by <a href="https://lookup.recflare.dev" target="_blank" rel="noopener noreferrer">Recflare</a>.</p>
     </footer>
   </div>
 
